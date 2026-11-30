@@ -64,7 +64,7 @@ async function main() {
   $('box').value = 'old daemon hi';
   $('box').dispatchEvent(new win.Event('input', { bubbles: true }));
   $('go').click();
-  await until(() => /into stub window/i.test(
+  await until(() => /text sent/i.test(
       ($('toast') || {}).textContent || ''), 'send toast');
   log('composer still sends on an old daemon');
 
