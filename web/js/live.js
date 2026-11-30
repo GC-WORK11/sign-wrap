@@ -94,6 +94,7 @@ export class KpLink {
     this.denied = false;  // 403 — unpaired or proxied
     this.engErr = false;  // detectFrame threw (reported once per failure)
     this._fake = null;
+    this.rvfcDog = null;  // watchdog timer beside requestVideoFrameCallback
   }
   start(video, engine, opts) {
     this.stop();
@@ -124,7 +125,26 @@ export class KpLink {
     const v = this.video;
     const rv = v && !(this.engine && this.engine.videoless) &&
       typeof v.requestVideoFrameCallback === 'function';
-    if (rv) this.rvfc = v.requestVideoFrameCallback(() => { this.rvfc = null; if (this.running) { this.paced(); this.schedule(); } });
+    if (rv) {
+      /* requestVideoFrameCallback can exist yet never fire — headless
+         browsers, backgrounded tabs, some webviews. A camera that reports
+         readyState 4 while delivering no frame callbacks would otherwise
+         silence the whole pipeline: no detection, no kp, no signs. Arm a
+         watchdog alongside the callback; whichever fires first wins. */
+      this.rvfc = v.requestVideoFrameCallback(() => {
+        this.rvfc = null;
+        if (this.rvfcDog) { clearTimeout(this.rvfcDog); this.rvfcDog = null; }
+        if (this.running) { this.paced(); this.schedule(); }
+      });
+      this.rvfcDog = setTimeout(() => {
+        this.rvfcDog = null;
+        if (this.rvfc != null && v.cancelVideoFrameCallback) {
+          try { v.cancelVideoFrameCallback(this.rvfc); } catch (e) {}
+        }
+        this.rvfc = null;
+        if (this.running) { this.paced(); this.schedule(); }
+      }, KP_MS * 3);
+    }
     else this.timer = setTimeout(() => { this.timer = null; if (this.running) { this.paced(); this.schedule(); } }, KP_MS);
   }
   paced() {
@@ -186,6 +206,7 @@ export class KpLink {
   stop() {
     this.running = false;
     if (this.timer) { clearTimeout(this.timer); this.timer = null; }
+    if (this.rvfcDog) { clearTimeout(this.rvfcDog); this.rvfcDog = null; }
     if (this.rvfc != null && this.video && this.video.cancelVideoFrameCallback) {
       try { this.video.cancelVideoFrameCallback(this.rvfc); } catch (e) {}
     }
