@@ -26,8 +26,8 @@ jobs:
           # Integration tests intentionally spawn real daemons. Even when a
           # test mis-cleans one, CI must not leave it holding the runner job
           # open after the suite itself has already reported its verdict.
-          pkill -f 'wfd.py' 2>/dev/null || true
-          pkill -f 'wrap_cli.py' 2>/dev/null || true
+          pkill -f '[w]fd\.py' 2>/dev/null || true
+          pkill -f '[w]rap_cli\.py' 2>/dev/null || true
 
   windows-contract:
     # The Windows suite is mock-based: it proves the PowerShell/user32 command
