@@ -58,7 +58,7 @@ async function main() {
   log('teach sheet: "older wrap" refusal (no fake wizard)');
 
   /* --- composer still sends on an old daemon --- */
-  $('tray-compose').click();
+  $('tw-x').click();  /* the composer is home — the sheet's close X is the honest way back */
   await until(() => $('box') && !visible($('sheet-teach')),
               'back to composer');
   $('box').value = 'old daemon hi';
