@@ -42,7 +42,7 @@ async function main() {
   /* --- signs sheet must show the honest older-wrap banner after /bank 404 */
   await until(() => visible($('sheet-signs')), 'signs sheet open');
   await until(() => visible($('lib-banner')) &&
-              $('lib-banner-t').textContent.includes('older wrap'),
+              $('lib-banner-t').textContent.includes('older version'),
               'older-wrap banner');
   log('signs sheet: "older wrap" banner on /bank 404');
 
