@@ -196,7 +196,7 @@ const tallById = Object.fromEntries(tall.nodes.map((n) => [n.id, n]));
   .ol-box code {
     flex: 1; padding: 14px 16px;
     font-family: var(--mono); font-size: 12.5px; line-height: 1.55;
-    color: var(--text); white-space: pre-wrap; word-break: break-all;
+    color: var(--text); white-space: pre-wrap; overflow-wrap: anywhere;
     user-select: all;
   }
   .ol-copy {
@@ -270,7 +270,7 @@ const tallById = Object.fromEntries(tall.nodes.map((n) => [n.id, n]));
   .tc pre {
     margin: 6px 0 0;
     white-space: pre-wrap;
-    word-break: break-all;
+    overflow-wrap: anywhere;
     color: var(--muted);
     font-size: 10.5px;
   }
