@@ -1,0 +1,38 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python-suite:
+    # The daemon is stdlib-python on every OS it ships to — the suite must
+    # stay green on all three, since the platform-injection paths diverge.
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, macos-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: python unittest suite
+        shell: bash
+        run: |
+          cd server
+          python -m unittest discover -s tests 2>&1 | tail -40
+
+  node-suite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: node tests
+        run: |
+          npm run test:contribute
+          npm run test:kp
