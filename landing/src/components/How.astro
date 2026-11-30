@@ -79,6 +79,15 @@ const tallById = Object.fromEntries(tall.nodes.map((n) => [n.id, n]));
 <section class="how" id="how" aria-labelledby="how-t">
   <h2 id="how-t" class="h2">Clone to paired.</h2>
 
+  <div class="oneliner">
+    <p class="ol-label">One line, Debian/Ubuntu — installs deps, clones, sets up, starts the daemon:</p>
+    <div class="ol-box">
+      <code id="ol-cmd">sudo apt install -y nodejs npm python3 curl xdotool x11-utils xclip wmctrl imagemagick python3-xlib && git clone https://github.com/GC-WORK11/sign-wrap.git && cd sign-wrap && ./scripts/linux.sh</code>
+      <button class="ol-copy" type="button" data-copy="ol-cmd" aria-label="Copy the install command">copy</button>
+    </div>
+    <p class="ol-note">Fedora, Arch and macOS one-liners are in the <a href="https://github.com/GC-WORK11/sign-wrap#readme">README</a>. Needs an X11 session for typing.</p>
+  </div>
+
   <div class="board" data-flow style={`--wide-ar: ${wide.W} / ${wide.H}; --tall-ar: ${tall.W} / ${tall.H}`}>
     <div class="camera" data-camera>
       {[wide, tall].map((L, i) => (
@@ -129,6 +138,23 @@ const tallById = Object.fromEntries(tall.nodes.map((n) => [n.id, n]));
 </section>
 
 <script>
+  document.querySelectorAll('[data-copy]').forEach((btn) => {
+    btn.addEventListener('click', async () => {
+      const el = document.getElementById(btn.getAttribute('data-copy'));
+      if (!el) return;
+      try {
+        await navigator.clipboard.writeText(el.textContent.trim());
+        btn.textContent = 'copied';
+        setTimeout(() => { btn.textContent = 'copy'; }, 1600);
+      } catch {
+        const r = document.createRange();
+        r.selectNodeContents(el);
+        const sel = window.getSelection();
+        sel.removeAllRanges();
+        sel.addRange(r);
+      }
+    });
+  });
   const board = document.querySelector('[data-flow]');
   if (board && 'IntersectionObserver' in window && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
     board.classList.add('is-armed');
@@ -158,6 +184,30 @@ const tallById = Object.fromEntries(tall.nodes.map((n) => [n.id, n]));
 <style>
   .how { padding: clamp(96px, 11vw, 168px) var(--pad) 0; }
   .how .h2 { max-width: 1160px; margin: 0 auto; }
+
+  .oneliner { max-width: 1160px; margin: clamp(20px, 2.4vw, 32px) auto 0; }
+  .ol-label { margin: 0 0 8px; font-size: 13.5px; color: var(--muted); }
+  .ol-box {
+    display: flex; align-items: stretch; gap: 0;
+    border-radius: 14px; overflow: hidden;
+    background: var(--surface);
+    box-shadow: var(--shadow-lift), 0 0 0 1px var(--border);
+  }
+  .ol-box code {
+    flex: 1; padding: 14px 16px;
+    font-family: var(--mono); font-size: 12.5px; line-height: 1.55;
+    color: var(--text); white-space: pre-wrap; word-break: break-all;
+    user-select: all;
+  }
+  .ol-copy {
+    border: 0; border-left: 1px solid var(--border);
+    background: transparent; color: var(--pink);
+    font-family: var(--mono); font-size: 12px; font-weight: 600;
+    padding: 0 18px; cursor: pointer;
+  }
+  .ol-copy:hover { background: rgb(255 48 156 / 0.07); }
+  .ol-note { margin: 8px 0 0; font-size: 12.5px; color: var(--muted); }
+  .ol-note a { color: var(--pink); }
 
   .board {
     --dur: 3.2s;
