@@ -29,6 +29,25 @@ jobs:
           pkill -f '[w]fd\.py' 2>/dev/null || true
           pkill -f '[w]rap_cli\.py' 2>/dev/null || true
 
+  browser-ui-linux:
+    # The fake-camera harnesses drive the REAL app in headless Chrome: the
+    # vendored hand model, the real Go Live sheet, the real teach wizard.
+    # They are the only automated proof of the camera lane — the python and
+    # node suites never open a browser. ubuntu-latest runners carry
+    # google-chrome preinstalled.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: go live regression harness
+        run: tests/run-golive-ui.sh 8748
+      - name: teach wizard regression harness
+        run: tests/run-teach-ui.sh 8749
+      - name: reopen regression harness
+        run: tests/run-reopen-ui.sh 8750
+
   windows-contract:
     # The Windows suite is mock-based: it proves the PowerShell/user32 command
     # shapes without pretending POSIX shell stubs are executable on Windows.
