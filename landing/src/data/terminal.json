@@ -9,8 +9,8 @@
     },
     {
       "id": "install",
-      "cmd": "npm install",
-      "out": "\nup to date, audited 1 package in 274ms\n\nfound 0 vulnerabilities\n"
+      "cmd": "cd sign-wrap && npm install && npm link",
+      "out": "\nup to date, audited 1 package in 274ms\n\nfound 0 vulnerabilities\n\nadded 1 package, and audited 3 packages in 245ms\n\nfound 0 vulnerabilities\n"
     },
     {
       "id": "link",
