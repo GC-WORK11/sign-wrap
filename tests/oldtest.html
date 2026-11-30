@@ -53,7 +53,7 @@ async function main() {
   $('tw-name').dispatchEvent(new win.Event('input', { bubbles: true }));
   await until(() => !$('tw-name-next').disabled, 'name accepted');
   $('tw-name-next').click();
-  await until(() => ($('tw-name-err').textContent || '').includes('older wrap'),
+  await until(() => ($('tw-name-err').textContent || '').includes('needs an update'),
               'teach older-wrap refusal');
   log('teach sheet: "older wrap" refusal (no fake wizard)');
 
