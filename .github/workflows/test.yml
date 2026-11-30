@@ -1,0 +1,62 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  python-suite-linux:
+    # The full suite is POSIX-heavy by design: integration tests spawn real
+    # daemon processes, inspect them with lsof/ps, and stub linux tools with
+    # shell scripts. Linux is where that whole contract can run honestly.
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: python unittest suite
+        run: |
+          cd server
+          python -m unittest discover -s tests
+
+  windows-contract:
+    # The Windows suite is mock-based: it proves the PowerShell/user32 command
+    # shapes without pretending POSIX shell stubs are executable on Windows.
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: windows platform tests
+        run: |
+          cd server
+          python -m unittest tests.test_windows
+
+  macos-contract:
+    # Same shape for macOS: the mocked osascript/pbcopy path contracts run on
+    # the platform they describe; POSIX daemon integration stays in the linux leg.
+    runs-on: macos-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: macos platform tests
+        run: |
+          cd server
+          python -m unittest tests.test_macos_paths
+
+  node-suite:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: node tests
+        run: |
+          npm run test:contribute
+          npm run test:kp
