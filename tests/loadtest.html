@@ -35,7 +35,7 @@ async function main() {
   const missing = need.filter(id => !$(id));
   if (missing.length) throw new Error('unmounted elements: ' + missing.join(','));
   log('all mounts present: ' + need.length + ' elements');
-  if (!win.document.body.textContent.includes('teach a sign'))
+  if (!win.document.body.textContent.toLowerCase().includes('teach a sign'))
     throw new Error('teach CTA copy missing');
   log('teach CTA copy present');
   finish(errs.length === 0, errs);

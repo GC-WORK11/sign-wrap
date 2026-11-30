@@ -154,8 +154,9 @@ async function pollState() {
   if (!K) { state.paired = false; renderStatus(); return; }
   const r = await req('GET', '/live/state').catch(() => null);
   if (!r) return;
-  if (r.status === 403) { state.paired = false; renderStatus(); return; }
+  if (r.status === 403) { state.paired = false; state.pairedEverChecked = true; renderStatus(); return; }
   state.paired = true;
+  state.pairedEverChecked = true;
   if (r.status === 404 || r.status === 405) {          // pre-merge daemon
     if (state.liveApi) { state.liveApi = false; emit('liveapi', false); }
     renderStatus(); return;
@@ -239,9 +240,24 @@ async function applyRoute() {
   const name = parseHash();
   if (name === current) return;
   // laptop-only surfaces: a stale or hand-typed deep-link bounces to the
-  // connect page until pairing says connected.
+  // connect page until pairing says connected. But pairing state is only
+  // known after the first health/state polls — bouncing before then threw
+  // away every valid deep link on a cold load (reopening the app on
+  // #/signs landed you on the connect page even fully paired). Wait for
+  // the first checks to settle; bounce only if the answer is truly no.
   if (!connected() && ['live', 'teach', 'signs'].includes(name)) {
-    if (location.hash !== '#/laptop') { location.hash = '#/laptop'; return; }
+    if (!state.checked || !state.pairedEverChecked) {
+      const t0 = performance.now();
+      await new Promise(res => {
+        const t = setInterval(() => {
+          if (connected() || (state.checked && state.pairedEverChecked) ||
+              performance.now() - t0 > 6000) { clearInterval(t); res(); }
+        }, 80);
+      });
+    }
+    if (!connected()) {
+      if (location.hash !== '#/laptop') { location.hash = '#/laptop'; return; }
+    }
   }
   const prev = routes[current];
   if (prev && prev.close) await prev.close();

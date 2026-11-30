@@ -155,7 +155,12 @@ async function main() {
   $('tw-done-lib').click();
 
   /* --- library: rename label --- */
-  await until(() => $$('#lib-list .lib-card').length, 'library card again');
+  /* wait for the Rename button itself, not just any card: the first visit's
+     stale cards satisfy a bare .lib-card check instantly, and refresh() can
+     then clear + re-render the list under the query. Waiting for the button
+     means the post-add-take render has actually settled. */
+  await until(() => [...$$('#lib-list .lib-card .lib-b')]
+    .some(b => b.textContent === 'Rename'), 'rename button after refresh');
   [...$$('#lib-list .lib-card .lib-b')]
     .find(b => b.textContent === 'Rename').click();
   await until(() => $$('#lib-list .lib-rename input').length,
@@ -163,7 +168,7 @@ async function main() {
   const rin = $$('#lib-list .lib-rename input')[0];
   rin.value = 'renamed sign';
   [...$$('#lib-list .lib-rename .lib-b')]
-    .find(b => b.textContent === 'save').click();
+    .find(b => b.textContent === 'Save').click();
   await until(() => $$('#lib-list .lib-name').length &&
               $$('#lib-list .lib-name')[0].textContent.includes('renamed sign'),
               'rename applied');

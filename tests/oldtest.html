@@ -42,7 +42,7 @@ async function main() {
   /* --- signs sheet must show the honest older-wrap banner after /bank 404 */
   await until(() => visible($('sheet-signs')), 'signs sheet open');
   await until(() => visible($('lib-banner')) &&
-              $('lib-banner-t').textContent.includes('older wrap'),
+              $('lib-banner-t').textContent.includes('older version'),
               'older-wrap banner');
   log('signs sheet: "older wrap" banner on /bank 404');
 
@@ -53,18 +53,18 @@ async function main() {
   $('tw-name').dispatchEvent(new win.Event('input', { bubbles: true }));
   await until(() => !$('tw-name-next').disabled, 'name accepted');
   $('tw-name-next').click();
-  await until(() => ($('tw-name-err').textContent || '').includes('older wrap'),
+  await until(() => ($('tw-name-err').textContent || '').includes('needs an update'),
               'teach older-wrap refusal');
   log('teach sheet: "older wrap" refusal (no fake wizard)');
 
   /* --- composer still sends on an old daemon --- */
-  $('tray-compose').click();
+  $('tw-x').click();  /* the composer is home — the sheet's close X is the honest way back */
   await until(() => $('box') && !visible($('sheet-teach')),
               'back to composer');
   $('box').value = 'old daemon hi';
   $('box').dispatchEvent(new win.Event('input', { bubbles: true }));
   $('go').click();
-  await until(() => /into stub window/i.test(
+  await until(() => /text sent/i.test(
       ($('toast') || {}).textContent || ''), 'send toast');
   log('composer still sends on an old daemon');
 
