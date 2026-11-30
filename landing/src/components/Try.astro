@@ -125,6 +125,9 @@
     font-size: 15px;
     z-index: 2;
   }
+  /* author display:grid beats the browser's hidden rule without this —
+     otherwise a cleared note still participates in the stage layout */
+  .note[hidden] { display: none; }
 
   .hud {
     position: absolute;

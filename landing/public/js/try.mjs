@@ -75,6 +75,7 @@ function boot() {
         : 'No camera on this device.');
       return;
     }
+    fail('');
     video.classList.toggle('mir', S.front);
     try {
       S.engine = await Pose.load((p) => say(p.phase === 'model' ? 'Loading the hand model' : 'Loading', 0));
