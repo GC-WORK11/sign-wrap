@@ -17,6 +17,11 @@
 
       <p class="note" data-try-note hidden></p>
 
+      <div class="empty" data-try-empty>
+        <p class="empty-line">your hands appear here</p>
+        <p class="empty-sub">the video never leaves this page — nothing is uploaded</p>
+      </div>
+
       <div class="hud">
         <p class="words" data-try-words aria-live="polite"></p>
         <div class="hud-row">
@@ -225,4 +230,27 @@
   @media (max-width: 760px) {
     .stage { aspect-ratio: 3 / 4; }
   }
+  .empty {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    pointer-events: none;
+    transition: opacity 0.4s ease;
+  }
+  .empty-line {
+    font-size: clamp(17px, 2.2vw, 22px);
+    letter-spacing: 0.01em;
+    color: var(--faint, rgb(0 0 0 / 0.38));
+    margin: 0;
+  }
+  .empty-sub {
+    font-size: 13px;
+    color: var(--faint, rgb(0 0 0 / 0.30));
+    margin: 0;
+  }
+  .is-live .empty { opacity: 0; }
 </style>
